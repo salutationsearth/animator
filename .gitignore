@@ -1,0 +1,9 @@
+# Gleam build output
+build/
+
+# Submission bundles exported by the course tooling
+61a-fa26-animator-bundle-*.zip
+
+# Logs written by the course's provenance recorder and server
+.provenance/
+.server_logs/

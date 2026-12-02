@@ -1,0 +1,7 @@
+Extension: SVG Upload and Auto-Draw
+
+This extension lets a user upload an SVG image and have the animator draw it automatically. A new "Upload SVG" button is added to the app next to the code editor. Clicking it opens a file picker that accepts only .svg files. Once a file is chosen, the app reads it in the browser and parses its drawing elements: line, polyline, polygon, rect, circle, ellipse, and path (including the M, L, H, V, C, Q, and Z commands). Because the animator draws with straight line segments, curves and round shapes are approximated by a series of short lines, and the image is scaled and centered to fit the canvas.
+
+From those segments, the app generates a program in the animator's own language that draws the image stroke by stroke, in the order the shapes appear in the file. The generated code replaces the contents of the editor, so the user can read it, edit it, or save it like any program they wrote themselves. The app then runs the code right away, and the canvas animates the drawing line by line just as it would for hand-written code.
+
+If the file is not valid SVG, or contains no drawable elements, the app shows a clear error message and leaves the existing editor contents unchanged. Unsupported features such as text, images, gradients, and fills are skipped, and only outlines are drawn.

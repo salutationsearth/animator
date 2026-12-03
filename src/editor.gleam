@@ -109,6 +109,49 @@ fn list_functions() -> List(RefEntry) {
   ]
 }
 
+// The Flag Maker shapes (see flags.gleam). Each ends with the start and end
+// times of its drawing, and returns the Paths that outline it.
+fn flag_functions() -> List(RefEntry) {
+  [
+    RefEntry(
+      "flag(width: Int, height: Int, start: Int, end: Int) -> List(Path)",
+      "the flag's outer rectangle, centered on the canvas",
+    ),
+    RefEntry(
+      "rect(x: Int, y: Int, width: Int, height: Int, start: Int, end: Int) -> List(Path)",
+      "a rectangle whose top-left corner is (x, y)",
+    ),
+    RefEntry(
+      "stripes(x: Int, y: Int, width: Int, height: Int, count: Int, vertical: Bool, start: Int, end: Int) -> List(Path)",
+      "an area split into `count` equal horizontal or vertical bands",
+    ),
+    RefEntry(
+      "star(x: Int, y: Int, radius: Int, points: Int, start: Int, end: Int) -> List(Path)",
+      "a star with `points` points centered on (x, y)",
+    ),
+    RefEntry(
+      "star_grid(x: Int, y: Int, width: Int, height: Int, rows: Int, columns: Int, radius: Int, staggered: Bool, start: Int, end: Int) -> List(Path)",
+      "rows of evenly spaced stars; staggered rows alternate with one fewer star",
+    ),
+    RefEntry(
+      "cross(x: Int, y: Int, width: Int, height: Int, thickness: Int, center_x: Int, start: Int, end: Int) -> List(Path)",
+      "a cross over the area, its upright centered on `center_x`",
+    ),
+    RefEntry(
+      "saltire(x: Int, y: Int, width: Int, height: Int, thickness: Int, start: Int, end: Int) -> List(Path)",
+      "a diagonal cross from corner to corner of the area",
+    ),
+    RefEntry(
+      "circle(x: Int, y: Int, radius: Int, start: Int, end: Int) -> List(Path)",
+      "a circle centered on (x, y)",
+    ),
+    RefEntry(
+      "triangle(x1: Int, y1: Int, x2: Int, y2: Int, x3: Int, y3: Int, start: Int, end: Int) -> List(Path)",
+      "a triangle with the three given corners",
+    ),
+  ]
+}
+
 // A collapsible panel of the inputs and built-ins available to draw, with
 // their types/signatures. Uses native <details>/<summary> so it needs no model
 // state, and starts collapsed to leave more room for the editor.
@@ -121,6 +164,7 @@ fn view_reference_panel() -> Element(msg) {
       ref_group("Inputs", inputs()),
       ref_group("Functions", functions()),
       ref_group("Lists", list_functions()),
+      ref_group("Flags", flag_functions()),
     ]),
   ])
 }

@@ -13,6 +13,7 @@ import evaluator.{
   type Bindings, type GlobalFrame, type Value, Builtin, VBool, VData, VFunc,
   VInt, VList, apply,
 }
+import flags
 import gleam/dict
 import gleam/float
 import gleam/int
@@ -27,6 +28,7 @@ pub fn global_frame() -> GlobalFrame {
   let frame = mutable_dict.new()
   let bind = fn(name, value) { mutable_dict.insert(frame, name, value) }
   dict.each(builtins(), bind)
+  dict.each(flags.builtins(), bind)
   frame
 }
 

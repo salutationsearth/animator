@@ -21,17 +21,17 @@ import lustre/event
 import parser
 import render
 import shape.{type Path}
-import svg_upload
 
 /// Your app's public address, once you've deployed it in Problem 13, such as
 /// "https://your-username.github.io/animator/".
-pub const public_url = ""
+pub const public_url = "https://animator.jacob-yu.com/"
 
 /// Set to True if you would like your app's URL included in the course gallery.
 pub const include_app_in_gallery = False
 
 /// A link to your video from Problem 14, which anyone with the link can watch.
-pub const video_url = ""
+pub const video_url =
+  "https://drive.google.com/file/d/1xKmYkRDXn7l6jULoQGwxwo87uq8PWhoL/view?usp=sharing"
 
 /// Set to True if you would like your video included in the course gallery.
 pub const include_video_in_gallery = False
@@ -42,7 +42,8 @@ const storage_key = "animator-library"
 /// Sentinel <option> value that opens the new-drawing name prompt.
 const new_drawing_value = "__new__"
 
-const new_drawing_source = "fn draw(shape_slider: Int) -> List(Path) {\n  [Path(Line(Point(0, 0), Point(100, 100)), 0, 10, 2)]\n}\n"
+const new_drawing_source =
+  "fn draw(shape_slider: Int) -> List(Path) {\n  [Path(Line(Point(0, 0), Point(100, 100)), 0, 10, 2)]\n}\n"
 
 // ── Model ──────────────────────────────────────────────────────────────────────
 
@@ -75,10 +76,6 @@ pub type Msg {
 
   // Layout controls
   ToggleCode
-
-  // Upload SVG: open the file picker, then draw the chosen file.
-  UploadSvg
-  SvgChosen(name: String, contents: Result(String, String))
 }
 
 // ── Library persistence ────────────────────────────────────────────────────────
@@ -91,7 +88,10 @@ fn default_library() -> #(String, List(#(String, String))) {
   }
 }
 
-fn encode_library(current: String, drawings: List(#(String, String))) -> String {
+fn encode_library(
+  current: String,
+  drawings: List(#(String, String)),
+) -> String {
   json.object([
     #("current", json.string(current)),
     #(
@@ -220,7 +220,11 @@ fn clear_canvas() -> Effect(Msg) {
   })
 }
 
-fn apply_source(model: Model, source: String, reset: Bool) -> #(Model, Effect(Msg)) {
+fn apply_source(
+  model: Model,
+  source: String,
+  reset: Bool,
+) -> #(Model, Effect(Msg)) {
   let drawings = set_current_source(model.drawings, model.current, source)
   let model = Model(..model, source: source, drawings: drawings)
   let reset_fx = case reset {
@@ -295,14 +299,8 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     SetShapeSlider(value) -> {
       let model = Model(..model, shape_slider: value)
       case run_source(value, model.source) {
-        Ok(paths) -> #(
-          Model(..model, output: ""),
-          draw_paths(paths),
-        )
-        Error(err) -> #(
-          Model(..model, output: err),
-          clear_canvas(),
-        )
+        Ok(paths) -> #(Model(..model, output: ""), draw_paths(paths))
+        Error(err) -> #(Model(..model, output: err), clear_canvas())
       }
     }
 
@@ -325,24 +323,6 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
           }
         False -> open_drawing(model, value)
       }
-
-    UploadSvg -> #(model, svg_upload.pick(SvgChosen))
-
-    // A bad file leaves the editor untouched; a good one becomes a new
-    // drawing, named after the file, that opens and runs right away.
-    SvgChosen(name, contents) ->
-      case svg_upload.program(name, contents) {
-        Error(message) -> #(Model(..model, output: message), effect.none())
-        Ok(source) -> {
-          let taken = list.map(model.drawings, fn(pair) { pair.0 })
-          let name = svg_upload.drawing_name(name, taken)
-          let drawings = list.append(model.drawings, [#(name, source)])
-          let model =
-            Model(..model, current: name, drawings: drawings, source: source)
-          let #(model, run_fx) = apply_source(model, source, True)
-          #(model, effect.batch([editor.mount(source, SetCode), run_fx]))
-        }
-      }
   }
 }
 
@@ -361,16 +341,6 @@ pub fn view(model: Model) -> Element(Msg) {
   html.div([attr.class(app_class)], [
     html.div([attr.class("code-col")], [
       view_drawing_select(model),
-      html.div([attr.class("drawing-bar")], [
-        html.button(
-          [
-            attr.class("icon-btn"),
-            attr.attribute("data-test-id", "upload-svg"),
-            event.on_click(UploadSvg),
-          ],
-          [html.text("Upload SVG")],
-        ),
-      ]),
       editor.view_panel(ToggleCode),
     ]),
     view_anim(model),
@@ -386,8 +356,7 @@ fn view_drawing_select(model: Model) -> Element(Msg) {
         name,
       )
     })
-  let new_option =
-    html.option([attr.value(new_drawing_value)], "New drawing…")
+  let new_option = html.option([attr.value(new_drawing_value)], "New drawing…")
   html.div([attr.class("drawing-bar")], [
     html.label([attr.class("drawing-select-label")], [
       html.span([], [html.text("drawing")]),

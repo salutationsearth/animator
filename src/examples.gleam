@@ -93,4 +93,51 @@ fn branch(p: Point, d: Point, level: Int, depth: Int) -> List(Path) {
 }
 ",
   ),
+  #(
+    "us_flag",
+    "fn draw(shape_slider: Int) -> List(Path) {
+  // 19:10, with a canton over the top seven of the thirteen stripes.
+  list.flatten([
+    flag(760, 400, 0, 10),
+    stripes(-76, -200, 456, 215, 7, False, 10, 25),
+    stripes(-380, 15, 760, 185, 6, False, 25, 40),
+    rect(-380, -200, 304, 215, 40, 45),
+    star_grid(-380, -200, 304, 215, 9, 6, 12, True, 45, 85),
+  ])
+}
+",
+  ),
+  #(
+    "scotland_flag",
+    "fn draw(shape_slider: Int) -> List(Path) {
+  // 5:3, with a saltire a fifth of the flag's height thick.
+  list.flatten([
+    flag(750, 450, 0, 10),
+    saltire(-375, -225, 750, 450, 90, 10, 30),
+  ])
+}
+",
+  ),
+  #(
+    "sweden_flag",
+    "fn draw(shape_slider: Int) -> List(Path) {
+  // 16:10, a Nordic cross: 5 + 2 + 9 units across and 4 + 2 + 4 down.
+  list.flatten([
+    flag(800, 500, 0, 10),
+    cross(-400, -250, 800, 500, 100, -100, 10, 30),
+  ])
+}
+",
+  ),
+  #(
+    "france_flag",
+    "fn draw(shape_slider: Int) -> List(Path) {
+  // 3:2, a tricolor of three equal vertical bands.
+  list.flatten([
+    flag(750, 500, 0, 10),
+    stripes(-375, -250, 750, 500, 3, True, 10, 25),
+  ])
+}
+",
+  ),
 ]

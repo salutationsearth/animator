@@ -2,7 +2,9 @@
 //// panel view. app wires the editor's messages through the generic msg-typed
 //// helpers here, so this module never depends back on app.
 
+import flags
 import gleam/list
+import gleam/string
 import lustre/attribute as attr
 import lustre/effect.{type Effect}
 import lustre/element.{type Element}
@@ -109,45 +111,71 @@ fn list_functions() -> List(RefEntry) {
   ]
 }
 
-// The Flag Maker shapes (see flags.gleam). Each ends with the start and end
-// times of its drawing, and returns the Paths that outline it.
-fn flag_functions() -> List(RefEntry) {
+// The Flag Maker shapes (see shape.gleam), each used as a Path's shape, as in
+// Path(Star(Point(0, 0), 50, 5, white, True), 0, 10, 2).
+fn flag_shapes() -> List(RefEntry) {
   [
     RefEntry(
-      "flag(width: Int, height: Int, start: Int, end: Int) -> List(Path)",
-      "the flag's outer rectangle, centered on the canvas",
+      "Flag(width: Int, height: Int, color: Int)",
+      "the flag's background, filled in `color` and centered on the canvas",
     ),
     RefEntry(
-      "rect(x: Int, y: Int, width: Int, height: Int, start: Int, end: Int) -> List(Path)",
-      "a rectangle whose top-left corner is (x, y)",
+      "Rect(corner: Point, width: Int, height: Int, color: Int, filled: Bool)",
+      "a rectangle whose top-left corner is `corner`",
     ),
     RefEntry(
-      "stripes(x: Int, y: Int, width: Int, height: Int, count: Int, vertical: Bool, start: Int, end: Int) -> List(Path)",
-      "an area split into `count` equal horizontal or vertical bands",
+      "Stripes(corner: Point, width: Int, height: Int, count: Int, vertical: Bool, colors: List(Int), filled: Bool)",
+      "`count` equal bands across the area, colored in turn from `colors`",
     ),
     RefEntry(
-      "star(x: Int, y: Int, radius: Int, points: Int, start: Int, end: Int) -> List(Path)",
-      "a star with `points` points centered on (x, y)",
+      "Star(center: Point, radius: Int, points: Int, color: Int, filled: Bool)",
+      "a star with `points` points, the first straight up",
     ),
     RefEntry(
-      "star_grid(x: Int, y: Int, width: Int, height: Int, rows: Int, columns: Int, radius: Int, staggered: Bool, start: Int, end: Int) -> List(Path)",
+      "StarGrid(corner: Point, width: Int, height: Int, rows: Int, columns: Int, radius: Int, staggered: Bool, color: Int, filled: Bool)",
       "rows of evenly spaced stars; staggered rows alternate with one fewer star",
     ),
     RefEntry(
-      "cross(x: Int, y: Int, width: Int, height: Int, thickness: Int, center_x: Int, start: Int, end: Int) -> List(Path)",
-      "a cross over the area, its upright centered on `center_x`",
+      "Cross(corner: Point, width: Int, height: Int, center: Point, thickness: Int, color: Int, filled: Bool)",
+      "bars across the area that cross at `center` (off-center for a Nordic cross)",
     ),
     RefEntry(
-      "saltire(x: Int, y: Int, width: Int, height: Int, thickness: Int, start: Int, end: Int) -> List(Path)",
+      "Saltire(corner: Point, width: Int, height: Int, thickness: Int, color: Int, filled: Bool)",
       "a diagonal cross from corner to corner of the area",
     ),
     RefEntry(
-      "circle(x: Int, y: Int, radius: Int, start: Int, end: Int) -> List(Path)",
-      "a circle centered on (x, y)",
+      "Circle(center: Point, radius: Int, color: Int, filled: Bool)",
+      "a circle",
     ),
     RefEntry(
-      "triangle(x1: Int, y1: Int, x2: Int, y2: Int, x3: Int, y3: Int, start: Int, end: Int) -> List(Path)",
-      "a triangle with the three given corners",
+      "Triangle(a: Point, b: Point, c: Point, color: Int, filled: Bool)",
+      "a triangle with corners `a`, `b`, and `c`",
+    ),
+    RefEntry(
+      "Polygon(points: List(Point), color: Int, filled: Bool)",
+      "the polygon through `points`, closed back to the first",
+    ),
+    RefEntry(
+      "ColorLine(start: Point, end: Point, color: Int)",
+      "a straight line in `color`",
+    ),
+  ]
+}
+
+// The color built-ins (see flags.gleam). A color is an RGB Int.
+fn color_entries() -> List(RefEntry) {
+  [
+    RefEntry(
+      "rgb(r: Int, g: Int, b: Int) -> Int",
+      "the color with these red, green, and blue amounts, each 0 to 255",
+    ),
+    RefEntry(
+      list.map(flags.colors, fn(entry) { entry.0 }) |> string.join(", "),
+      "named colors, each an Int",
+    ),
+    RefEntry(
+      "filled: Bool",
+      "True paints a shape's inside in its color as its outline draws; False draws the outline only",
     ),
   ]
 }
@@ -164,7 +192,8 @@ fn view_reference_panel() -> Element(msg) {
       ref_group("Inputs", inputs()),
       ref_group("Functions", functions()),
       ref_group("Lists", list_functions()),
-      ref_group("Flags", flag_functions()),
+      ref_group("Flag shapes", flag_shapes()),
+      ref_group("Colors", color_entries()),
     ]),
   ])
 }

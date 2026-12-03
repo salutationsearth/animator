@@ -438,7 +438,7 @@ fn speed_to_slider(speed: Float) -> String {
 /// Convert evaluated Paths into RenderPaths and push them to the canvas.
 fn draw_paths(paths: List(Path)) -> Effect(Msg) {
   effect.from(fn(_) {
-    list.map(paths, fn(path) { render.render_path(path, "#ffffff") })
+    list.flat_map(paths, render.render_paths)
     |> render.set_drawing
   })
 }

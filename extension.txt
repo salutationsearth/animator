@@ -1,14 +1,16 @@
 Extension: Flag Maker
 
-This extension turns the animator into a flag maker by adding new built-in shape functions to the drawing language. Each one returns a list of paths, so shapes can be combined with list.flatten and animated like any other drawing. Every shape also takes a start and end time as its last two arguments (left out below), so a flag can be drawn piece by piece.
+This extension turns the animator into a flag maker. It adds new Shape variants to the drawing language, so a flag is built from ordinary Paths: Path(shape, start, end, thickness), for example Path(Star(Point(0, 0), 50, 5, white, True), 10, 20, 2). Positions are Points in canvas coordinates (the canvas spans -500 to 500, with y growing downward), and sizes are Ints.
 
-- flag(width, height): draws the flag's outer rectangle, centered on the canvas. It sets the flag's size and aspect ratio, for example flag(760, 400) for a 19:10 flag such as the United States flag.
-- rect(x, y, width, height): a rectangle such as a canton or a block of color.
-- stripes(x, y, width, height, count, vertical): splits an area into equal horizontal or vertical bands, like the thirteen stripes of the United States flag or the bands of a tricolor.
-- star(x, y, radius, points): a star with any number of points, drawn as its outline.
-- star_grid(x, y, width, height, rows, columns, radius, staggered): evenly spaced rows of stars, including the staggered layout of the United States flag.
-- cross(x, y, width, height, thickness, center_x): a centered or off-center (Nordic) cross.
-- saltire(x, y, width, height, thickness): a diagonal cross, like the one on the Scottish flag.
-- circle(x, y, radius) and triangle(x1, y1, x2, y2, x3, y3) for emblems, discs, and hoist triangles.
+Every flag shape takes a color, and most take filled: True paints the shape's inside in its color, with rows of paint that sweep down it like a paint roller between the Path's start and end times while its outline is traced on top; False draws the outline only. Colors are Ints: named colors such as white, red, navy, gold, and green are built in, and rgb(r, g, b) makes any other color.
 
-The drawing menu also includes example drawings that build several real flags with these shapes, so users can start from a working flag and change it.
+- Flag(width, height, color): the flag's background, filled and centered on the canvas.
+- Rect(corner, width, height, color, filled): a rectangle, such as a canton.
+- Stripes(corner, width, height, count, vertical, colors, filled): equal horizontal or vertical bands, colored in turn from a list, like the thirteen stripes of the United States flag or a tricolor.
+- Star(center, radius, points, color, filled): a star with any number of points.
+- StarGrid(corner, width, height, rows, columns, radius, staggered, color, filled): rows of stars, including the staggered layout of the United States flag.
+- Cross(corner, width, height, center, thickness, color, filled): a centered or off-center (Nordic) cross.
+- Saltire(corner, width, height, thickness, color, filled): a diagonal cross, like the one on the Scottish flag.
+- Circle(center, radius, color, filled), Triangle(a, b, c, color, filled), and Polygon(points, color, filled) for emblems, discs, and hoist triangles, and ColorLine(start, end, color) for a colored line.
+
+The drawing menu also includes example drawings of the flags of the United States, Scotland, Sweden, and France in their real colors, so users can start from a working flag and change it.
